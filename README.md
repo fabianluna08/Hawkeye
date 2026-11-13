@@ -92,4 +92,4 @@ sí y no tenían sentido sueltas en una versión simplificada.
 
 ## Licencia
 
-MIT — ver `LICENSE`.
+Uso académico y no comercial, con atribución. Sin redistribución ni obras derivadas — ver `LICENSE`.

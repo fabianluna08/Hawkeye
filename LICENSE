@@ -1,21 +1,24 @@
-MIT License
+HawkEye - Licencia de Uso Académico y No Comercial
 
-Copyright (c) 2026 fabianluna08
+Copyright (c) 2026 fabianluna08. Todos los derechos reservados.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Se concede permiso para ver, ejecutar y estudiar este software y su
+documentación únicamente con fines académicos, educativos y de
+investigación no comercial, sujeto a las siguientes condiciones:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Atribución: toda mención, cita o uso académico debe reconocer a
+   fabianluna08 como autor original.
+2. Sin uso comercial: queda prohibido el uso comercial o productivo, ya sea
+   directo o indirecto, incluyendo su integración en productos o servicios.
+3. Sin redistribución ni obras derivadas: queda prohibido copiar,
+   modificar, publicar, sublicenciar o distribuir el software, total o
+   parcialmente, incluidos los modelos entrenados, sin autorización
+   previa y por escrito del autor.
+4. Sin entrenamiento de modelos: queda prohibido usar este código o sus
+   modelos para entrenar otros sistemas sin autorización escrita.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Cualquier otro uso requiere permiso expreso del autor.
+
+EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO. EN
+NINGÚN CASO EL AUTOR SERÁ RESPONSABLE POR RECLAMACIONES, DAÑOS U OTRAS
+RESPONSABILIDADES DERIVADAS DEL USO DEL SOFTWARE.
