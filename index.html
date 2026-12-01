@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HawkEye IDS | Seguridad Inteligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            uteq: {
+                                light: '#84cc16', /* Verde tipo UTEQ */
+                                DEFAULT: '#65a30d',
+                                dark: '#3f6212',
+                            },
+                            darkbg: '#0f172a',
+                            cardbg: '#1e293b'
+                        },
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .glass-effect {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-uteq selection:text-white">
+
+    <nav class="fixed w-full z-50 glass-effect border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-shield-halved text-uteq text-2xl"></i>
+                    <span class="font-bold text-xl tracking-tight text-white">HawkEye <span
+                            class="text-uteq">IDS</span></span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#inicio"
+                            class="hover:text-uteq px-3 py-2 rounded-md text-sm font-medium transition">Inicio</a>
+                        <a href="#solucion"
+                            class="hover:text-uteq px-3 py-2 rounded-md text-sm font-medium transition">Solución</a>
+                        <a href="#evidencias"
+                            class="hover:text-uteq px-3 py-2 rounded-md text-sm font-medium transition">Evidencias</a>
+                        <a href="#nosotros"
+                            class="hover:text-uteq px-3 py-2 rounded-md text-sm font-medium transition">Nosotros</a>
+                        <a href="#equipo"
+                            class="hover:text-uteq px-3 py-2 rounded-md text-sm font-medium transition">Equipo</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="https://github.com/fabianluna08/Hawkeye" target="_blank" rel="noopener noreferrer"
+                        class="flex items-center gap-2 bg-uteq/20 hover:bg-uteq text-uteq hover:text-white px-4 py-2 rounded-lg border border-uteq/50 transition font-semibold text-sm">
+                        <i class="fa-brands fa-github"></i>
+                        <span class="hidden sm:inline">Repositorio GitHub</span>
+                        <span class="sm:hidden">GitHub</span>
+                    </a>
+                    <div
+                        class="hidden lg:flex items-center gap-2 bg-slate-800/50 px-3 py-1.5 rounded-full border border-slate-700">
+                        <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                        <span class="text-xs text-gray-400 font-mono tracking-wider" id="sys-time">SYS.ON //
+                            00:00:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section id="inicio"
+        class="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden min-h-[90vh] flex items-center justify-center border-b border-slate-800">
+        <!-- Matrix Background Canvas -->
+        <canvas id="matrix-bg" class="absolute inset-0 w-full h-full opacity-10 pointer-events-none"></canvas>
+
+        <div class="relative z-10 w-full max-w-7xl mx-auto flex flex-col items-center text-center">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-uteq/10 border border-uteq/20 text-uteq text-xs font-semibold tracking-wider uppercase mb-6 backdrop-blur-sm">
+                <i class="fa-solid fa-satellite-dish animate-pulse"></i>
+                Ingeniería en Redes y Ciberseguridad
+            </div>
+
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">
+                Defensa Activa <br />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-uteq-light to-emerald-400">Impulsada
+                    por IA v2.0</span>
+            </h1>
+
+            <p class="max-w-2xl text-gray-400 text-lg mb-10 leading-relaxed">
+                El sistema de detección de intrusos de próxima generación. Diseñado para hardware eficiente con filtrado
+                atómico <span class="text-uteq font-semibold">eBPF en Ring-0</span> y motor ML con <span class="text-emerald-400 font-semibold">Aprendizaje Continuo anti-olvido</span>.
+            </p>
+
+            <div class="flex flex-col sm:flex-row flex-wrap justify-center gap-4">
+                <a href="#evidencias"
+                    class="bg-uteq hover:bg-uteq-dark text-white font-bold py-3.5 px-8 rounded-lg transition shadow-[0_0_20px_rgba(101,163,13,0.3)] hover:shadow-[0_0_30px_rgba(101,163,13,0.5)] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-chart-line"></i> Ver Evidencias y Reportes
+                </a>
+                <a href="diagramas.html"
+                    class="bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-slate-500 text-white font-bold py-3.5 px-8 rounded-lg transition shadow-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-uteq"></i> Diagramas de Arquitectura
+                </a>
+                <a href="docs/HawkEye_IDS.pdf" target="_blank" rel="noopener noreferrer"
+                    class="bg-slate-900/90 hover:bg-slate-800 border border-uteq/40 hover:border-uteq text-gray-100 font-bold py-3.5 px-8 rounded-lg transition shadow-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-emerald-400"></i> Paper Técnico (PDF)
+                </a>
+            </div>
+
+            <!-- Terminal style stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl mt-16 pt-8 border-t border-slate-800/50">
+                <div class="flex flex-col items-center md:items-start">
+                    <span class="text-gray-500 text-xs font-mono mb-1">CAPACIDAD MOTOR XDP</span>
+                    <span class="text-white font-mono font-bold">1,000,000 PPS</span>
+                </div>
+                <div class="flex flex-col items-center md:items-start">
+                    <span class="text-gray-500 text-xs font-mono mb-1">LATENCIA DE MITIGACIÓN</span>
+                    <span class="text-uteq font-mono font-bold">&lt; 15 µs (Ring-0)</span>
+                </div>
+                <div class="flex flex-col items-center md:items-start">
+                    <span class="text-gray-500 text-xs font-mono mb-1">PRECISIÓN SHAP / XGBOOST</span>
+                    <span class="text-white font-mono font-bold">99.98% AUC</span>
+                </div>
+                <div class="flex flex-col items-center md:items-start">
+                    <span class="text-gray-500 text-xs font-mono mb-1">APRENDIZAJE CONTINUO</span>
+                    <span class="text-emerald-400 font-mono font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span> ONLINE WARM-START
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="solucion" class="py-20 bg-cardbg/50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-8 rounded-2xl bg-slate-800 border border-slate-700 hover:border-uteq transition group">
+                    <div
+                        class="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center mb-4 group-hover:bg-uteq transition">
+                        <i class="fa-solid fa-microchip text-uteq group-hover:text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Hardware Optimizado</h3>
+                    <p class="text-gray-400">Implementación sobre Orange Pi 5 utilizando librerías eBPF para análisis de
+                        tráfico de alto rendimiento sin modificar su infraestructura.</p>
+                </div>
+                <div class="p-8 rounded-2xl bg-slate-800 border border-slate-700 hover:border-uteq transition group">
+                    <div
+                        class="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center mb-4 group-hover:bg-uteq transition">
+                        <i class="fa-solid fa-brain text-uteq group-hover:text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Machine Learning</h3>
+                    <p class="text-gray-400">Algoritmos de detección inteligente que reducen falsos positivos, diseñado
+                        para proteger información estudiantil y empresarial.</p>
+                </div>
+                <div class="p-8 rounded-2xl bg-slate-800 border border-slate-700 hover:border-uteq transition group">
+                    <div
+                        class="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center mb-4 group-hover:bg-uteq transition">
+                        <i class="fa-solid fa-hand-holding-dollar text-uteq group-hover:text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Costo Accesible</h3>
+                    <p class="text-gray-400">Una solución robusta a precio educativo. Ideal para instituciones y PyMEs
+                        que buscan recortar gastos sin sacrificar seguridad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="evidencias" class="py-20 bg-slate-950/60 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-uteq/10 border border-uteq/20 text-uteq text-xs font-semibold tracking-wider uppercase mb-3">
+                    <i class="fa-solid fa-flask"></i> Portal Público de Evidencias
+                </span>
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Reportes, Arquitectura y Capturas</h2>
+                <p class="text-gray-400">
+                    Explora los diagramas interactivos de las capas del sistema, los resultados reales de pruebas de estrés con eBPF/XDP, el artículo técnico y capturas del dashboard SOC en operación.
+                </p>
+            </div>
+
+            <!-- Nota técnica de despliegue on-premise -->
+            <div class="mb-12 p-5 rounded-xl bg-slate-900/90 border border-uteq/40 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div class="w-11 h-11 rounded-lg bg-uteq/15 border border-uteq/30 flex items-center justify-center text-uteq flex-shrink-0">
+                    <i class="fa-solid fa-server text-lg"></i>
+                </div>
+                <div class="text-sm text-gray-300 leading-relaxed">
+                    <span class="font-semibold text-white">Arquitectura On-Premise:</span> El dashboard SOC real y el motor de respuesta automatizada (<span class="text-uteq font-medium">SOAR</span>) operan en red local adjuntos directamente al driver de la interfaz de red del kernel Linux (<span class="font-mono text-emerald-400">eBPF/XDP + AF_XDP</span>). Este portal público en GitHub Pages expone la arquitectura, benchmarks verificables, documentación y evidencias visuales sin exponer controles privilegiados del kernel a internet.
+                </div>
+            </div>
+
+            <!-- 3 tarjetas interactivas principales -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+                <a href="diagramas.html"
+                    class="group p-6 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-uteq transition flex flex-col justify-between shadow-lg">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 group-hover:border-uteq flex items-center justify-center text-uteq text-xl transition">
+                                <i class="fa-solid fa-diagram-project"></i>
+                            </div>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Mermaid Live</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-uteq-light transition">Diagramas Interactivos</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Arquitectura de 6 capas: fast-path eBPF/XDP, motor ML volumétrico, pipeline CASCADA-4 (JA4/JA4T/HawkPrint), sandbox Mictlan y flujo SOAR.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700/70 flex items-center justify-between text-sm font-semibold text-uteq">
+                        <span>Explorar diagramas</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                    </div>
+                </a>
+
+                <a href="stress-test.html"
+                    class="group p-6 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-uteq transition flex flex-col justify-between shadow-lg">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 group-hover:border-uteq flex items-center justify-center text-uteq text-xl transition">
+                                <i class="fa-solid fa-gauge-high"></i>
+                            </div>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-lime-500/10 text-lime-400 border border-lime-500/20">264K+ PPS</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-uteq-light transition">Reporte de Stress Test</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Gráficas interactivas de saturación, latencia bajo ataque UDP/SYN/ICMP flood, comparativa sin vs con <code class="text-emerald-400">XDP_DROP</code> y línea de tiempo en vivo.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700/70 flex items-center justify-between text-sm font-semibold text-uteq">
+                        <span>Ver benchmark</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                    </div>
+                </a>
+
+                <a href="docs/HawkEye_IDS.pdf" target="_blank" rel="noopener noreferrer"
+                    class="group p-6 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-uteq transition flex flex-col justify-between shadow-lg">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 group-hover:border-uteq flex items-center justify-center text-uteq text-xl transition">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </div>
+                            <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">Paper PDF</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-uteq-light transition">Artículo Científico / Técnico</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            Documento completo con metodología, diseño de arquitectura híbrida eBPF/XDP + XGBoost + SHAP, evaluación experimental y conclusiones.
+                        </p>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-slate-700/70 flex items-center justify-between text-sm font-semibold text-uteq">
+                        <span>Abrir PDF</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-0.5 transition"></i>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Galería del Sistema (On-Premise) -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold text-white">Galería del Sistema (On-Premise)</h3>
+                        <p class="text-sm text-gray-400">Haz clic en cualquier captura para ampliarla.</p>
+                    </div>
+                    <span class="text-xs font-mono text-gray-500">Evidencia de consola local SOC &amp; Motor C++</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <button type="button" onclick="openLightbox('assets/fig_dashboard.png', 'Dashboard SOC de HawkEye IDS — Telemetría, alertas en tiempo real y explicabilidad SHAP')"
+                        class="group text-left rounded-2xl bg-slate-900 border border-slate-800 hover:border-uteq overflow-hidden transition shadow-xl cursor-pointer">
+                        <div class="relative aspect-video bg-slate-950 overflow-hidden">
+                            <img src="assets/fig_dashboard.png" alt="Dashboard SOC HawkEye IDS"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute bottom-2 right-2 px-2 py-1 rounded bg-black/70 text-xs text-white flex items-center gap-1">
+                                <i class="fa-solid fa-magnifying-glass-plus text-uteq"></i> Ampliar
+                            </span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-white text-sm mb-1">Dashboard SOC Principal</h4>
+                            <p class="text-xs text-gray-400">Visualización de alertas, métricas de red y panel de explicabilidad SHAP en operación local.</p>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="openLightbox('assets/fig_soc.png', 'Flujo Operativo SOC & SOAR — Detección, análisis contextual y mitigación')"
+                        class="group text-left rounded-2xl bg-slate-900 border border-slate-800 hover:border-uteq overflow-hidden transition shadow-xl cursor-pointer">
+                        <div class="relative aspect-video bg-slate-950 overflow-hidden">
+                            <img src="assets/fig_soc.png" alt="Vista operativa SOC HawkEye IDS"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute bottom-2 right-2 px-2 py-1 rounded bg-black/70 text-xs text-white flex items-center gap-1">
+                                <i class="fa-solid fa-magnifying-glass-plus text-uteq"></i> Ampliar
+                            </span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-white text-sm mb-1">Operación SOC &amp; Mitigación</h4>
+                            <p class="text-xs text-gray-400">Seguimiento de incidentes, correlación de amenazas y respuesta automatizada en kernel.</p>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="openLightbox('assets/fig_predictor.png', 'Motor Predictor C++ + eBPF/XDP — Clasificación XGBoost y descarga en Ring-0')"
+                        class="group text-left rounded-2xl bg-slate-900 border border-slate-800 hover:border-uteq overflow-hidden transition shadow-xl cursor-pointer">
+                        <div class="relative aspect-video bg-slate-950 overflow-hidden">
+                            <img src="assets/fig_predictor.png" alt="Motor Predictor eBPF C++ HawkEye IDS"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute bottom-2 right-2 px-2 py-1 rounded bg-black/70 text-xs text-white flex items-center gap-1">
+                                <i class="fa-solid fa-magnifying-glass-plus text-uteq"></i> Ampliar
+                            </span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-white text-sm mb-1">Motor Predictor eBPF / C++</h4>
+                            <p class="text-xs text-gray-400">Ejecución del clasificador volumétrico XGBoost y bloqueo en mapas eBPF.</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="nosotros" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-white mb-6">Nuestra Identidad</h2>
+
+                    <div class="mb-6">
+                        <h4 class="text-uteq font-bold uppercase tracking-wider mb-2">Misión</h4>
+                        <p class="text-gray-300">Impulsar la creatividad mediante el uso estratégico de la tecnología,
+                            seguridad y toma de decisiones, transformando ideas en experiencias digitales funcionales.
+                        </p>
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="text-uteq font-bold uppercase tracking-wider mb-2">Visión</h4>
+                        <p class="text-gray-300">Convertirnos en cinco años en la plataforma de ciberseguridad referente
+                            para universidades y PyMEs en Latinoamérica.</p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-uteq font-bold uppercase tracking-wider mb-2">Valores</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span
+                                class="px-3 py-1 bg-slate-800 rounded-full text-sm text-gray-300 border border-slate-600">Creatividad</span>
+                            <span
+                                class="px-3 py-1 bg-slate-800 rounded-full text-sm text-gray-300 border border-slate-600">Colaboración</span>
+                            <span
+                                class="px-3 py-1 bg-slate-800 rounded-full text-sm text-gray-300 border border-slate-600">Calidad</span>
+                            <span
+                                class="px-3 py-1 bg-slate-800 rounded-full text-sm text-gray-300 border border-slate-600">Adaptabilidad</span>
+                            <span
+                                class="px-3 py-1 bg-slate-800 rounded-full text-sm text-gray-300 border border-slate-600">Responsabilidad</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 bg-uteq blur-[100px] opacity-20"></div>
+                    <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+                        alt="Ciberseguridad Dashboard" class="relative rounded-xl shadow-2xl border border-slate-700">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="equipo" class="py-20 bg-cardbg/50 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl font-bold text-white mb-12">Equipo de Desarrollo <span class="text-uteq">IRIC 08</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 hover:border-uteq transition">
+                    <div
+                        class="w-20 h-20 bg-gray-700 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl font-bold text-white border-2 border-uteq">
+                        AP</div>
+                    <h3 class="text-lg font-bold text-white">Alan Daniel Pérez Lara</h3>
+                    <p class="text-uteq text-sm mb-4">Integración de Librerías &amp; Redes</p>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 hover:border-uteq transition">
+                    <div
+                        class="w-20 h-20 bg-gray-700 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl font-bold text-white border-2 border-uteq">
+                        FM</div>
+                    <h3 class="text-lg font-bold text-white">Fabian Rafael Maldonado Luna</h3>
+                    <p class="text-uteq text-sm mb-4">Hardware &amp; Implementación Piloto</p>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 hover:border-uteq transition">
+                    <div
+                        class="w-20 h-20 bg-gray-700 rounded-full mx-auto mb-4 flex items-center justify-center text-2xl font-bold text-white border-2 border-uteq">
+                        AJ</div>
+                    <h3 class="text-lg font-bold text-white">Ana Cristina Juan Piña</h3>
+                    <p class="text-uteq text-sm mb-4">Diseño &amp; Desarrollo Dashboard</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-8 bg-black border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-gray-500 mb-2">Universidad Tecnológica de Querétaro (UTEQ)</p>
+            <p class="text-gray-400 text-sm mb-4"><i class="fa-solid fa-location-dot text-uteq mr-2"></i> Av. Pie de la
+                Cuesta No. 2501, Querétaro, Qro.</p>
+            <p class="text-gray-600 text-xs">&copy; 2026 HawkEye IDS. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Lightbox Modal para Galería -->
+    <div id="lightbox-modal" onclick="closeLightbox(event)"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="relative max-w-5xl w-full bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl"
+            onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-slate-800 bg-slate-900/95">
+                <span id="lightbox-caption" class="text-sm font-medium text-gray-200"></span>
+                <button type="button" onclick="closeLightbox()"
+                    class="text-gray-400 hover:text-white transition p-1 cursor-pointer" aria-label="Cerrar imagen">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="bg-slate-950 flex items-center justify-center p-2 sm:p-4 max-h-[82vh]">
+                <img id="lightbox-img" src="" alt="Vista ampliada" class="max-h-[76vh] w-auto max-w-full rounded-lg object-contain">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // LIGHTBOX GALERÍA
+        // ==========================================
+        function openLightbox(src, caption) {
+            const modal = document.getElementById('lightbox-modal');
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('lightbox-img').src = '';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // ==========================================
+        // EFECTOS VISUALES (Matrix & Reloj)
+        // ==========================================
+        function updateSysTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('sys-time').innerText = `SYS.ON // ${timeStr}`;
+        }
+        setInterval(updateSysTime, 1000);
+        updateSysTime();
+
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%""\'#&_(),.;:?!\\|{}<>[]^~'.split('');
+        const fontSize = 14;
+        let columns = Math.floor(canvas.width / fontSize);
+        let drops = [];
+
+        function initDrops() {
+            columns = Math.floor(canvas.width / fontSize);
+            drops = [];
+            for (let x = 0; x < columns; x++) {
+                drops[x] = 1;
+            }
+        }
+        initDrops();
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#65a30d';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 50);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initDrops();
+        });
+    </script>
+</body>
+
+</html>

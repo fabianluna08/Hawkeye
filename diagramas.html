@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HawkEye IDS — Diagramas del Sistema</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #080e1a;
+    --surface:   #0d1a28;
+    --surface2:  #122030;
+    --border:    rgba(0, 230, 118, 0.18);
+    --green:     #00e676;
+    --green-d:   #00c853;
+    --cyan:      #64ffda;
+    --yellow:    #ffe57f;
+    --purple:    #ce93d8;
+    --red:       #ef5350;
+    --text:      #e2f0eb;
+    --text-dim:  #7fa89a;
+    --font-sans: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: linear-gradient(160deg, #040d1a 0%, #0b2030 55%, #040d1a 100%);
+    border-bottom: 2px solid var(--green);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent, transparent 28px,
+      rgba(0,230,118,0.025) 28px, rgba(0,230,118,0.025) 29px
+    );
+    pointer-events: none;
+  }
+  .hdr-logo {
+    display: inline-flex; align-items: center; gap: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+  .eye-ring {
+    width: 52px; height: 52px;
+    border: 2.5px solid var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    animation: ring-pulse 2.4s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(0,230,118,0.08) 0%, transparent 70%);
+  }
+  @keyframes ring-pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(0,230,118,0.35); }
+    50%      { box-shadow: 0 0 0 14px rgba(0,230,118,0);  }
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  header h1 em { color: var(--green); font-style: normal; }
+  .hdr-sub {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+    letter-spacing: 0.04em;
+  }
+  .hdr-pills {
+    margin-top: 1rem;
+    display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap;
+  }
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .pill-green  { border-color: var(--green);  color: var(--green);  background: rgba(0,230,118,0.07); }
+  .pill-cyan   { border-color: var(--cyan);   color: var(--cyan);   background: rgba(100,255,218,0.07); }
+  .pill-yellow { border-color: var(--yellow); color: var(--yellow); background: rgba(255,229,127,0.07); }
+
+  /* ─── NAV ─── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex; gap: 0;
+    overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none;
+    position: sticky; top: 0; z-index: 200;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 0.85rem 1.1rem;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    letter-spacing: 0.02em;
+  }
+  nav a:hover { color: var(--green); border-bottom-color: var(--green); }
+
+  /* ─── MAIN ─── */
+  main { max-width: 1360px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .diagram-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.4);
+  }
+
+  .sec-head {
+    background: var(--surface2);
+    padding: 1.1rem 1.6rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.85rem;
+  }
+  .sec-num {
+    font-family: var(--font-mono);
+    font-size: 0.65rem; font-weight: 700;
+    padding: 0.18rem 0.55rem;
+    background: var(--green);
+    color: #000;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .sec-head h2 {
+    font-size: 1rem; font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .sec-type {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--cyan);
+    opacity: 0.65;
+    flex-shrink: 0;
+  }
+
+  .sec-desc {
+    padding: 0.8rem 1.6rem;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    border-bottom: 1px solid rgba(100,255,218,0.07);
+    line-height: 1.5;
+  }
+
+  .diagram-wrap {
+    background: #050c18;
+    padding: 1.5rem;
+    display: flex; justify-content: center; align-items: flex-start;
+    overflow-x: auto;
+    min-height: 200px;
+  }
+  .mermaid { max-width: 100%; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 1.75rem 1rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+  footer strong { color: var(--green); }
+</style>
+</head>
+<body>
+<nav style="position:sticky;top:0;z-index:50;background:rgba(8,14,26,0.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,230,118,0.22);padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;font-family:'Space Grotesk',system-ui,sans-serif;">
+  <a href="index.html" style="color:#00e676;text-decoration:none;font-weight:600;font-size:0.9rem;display:inline-flex;align-items:center;gap:0.4rem;">← Volver a HawkEye IDS</a>
+  <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+    <a href="stress-test.html" style="color:#e2f0eb;text-decoration:none;font-size:0.85rem;padding:0.35rem 0.75rem;border:1px solid rgba(0,230,118,0.28);border-radius:6px;background:rgba(13,26,40,0.85);">Stress Test</a>
+    <a href="docs/HawkEye_IDS.pdf" target="_blank" rel="noopener noreferrer" style="color:#64ffda;text-decoration:none;font-size:0.85rem;padding:0.35rem 0.75rem;border:1px solid rgba(100,255,218,0.28);border-radius:6px;background:rgba(13,26,40,0.85);">Paper PDF</a>
+  </div>
+</nav>
+
+<header>
+  <div class="hdr-logo">
+    <div class="eye-ring">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <ellipse cx="12" cy="12" rx="10" ry="6" stroke="#00e676" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="3.5" fill="#00e676"/>
+        <circle cx="12" cy="12" r="1.5" fill="#050c18"/>
+      </svg>
+    </div>
+    <h1>Hawk<em>Eye</em> IDS</h1>
+  </div>
+  <p class="hdr-sub">// Diagramas de Arquitectura y Diseño del Sistema — IRIC08 · UTEQ · Q9</p>
+  <div class="hdr-pills">
+    <span class="pill pill-green">eBPF / XDP</span>
+    <span class="pill pill-cyan">XGBoost + SHAP</span>
+    <span class="pill pill-yellow">LangChain + LLM</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#arch">01 Arquitectura</a>
+  <a href="#seq">02 Secuencia</a>
+  <a href="#uc">03 Casos de Uso</a>
+  <a href="#l1">04 Capa 1 eBPF</a>
+  <a href="#ml">05 Pipeline ML</a>
+  <a href="#comp">06 Componentes</a>
+  <a href="#st">07 Estados</a>
+  <a href="#gnt">08 Cronograma</a>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════════════════════════════════
+       01 — ARQUITECTURA GENERAL
+  ════════════════════════════════════════════════ -->
+  <section class="diagram-section" id="arch">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>Arquitectura General del Sistema — 3 Capas de Defensa</h2>
+      <span class="sec-type">flowchart</span>
+    </div>
+    <p class="sec-desc">Visión de alto nivel del flujo completo: desde el tráfico entrante hasta la respuesta al operador, atravesando el filtro de kernel, el modelo ML y el agente conversacional de IA.</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+flowchart TD
+    TRAFFIC["🌐 Tráfico Entrante\nInternet / Red Local"]
+
+    subgraph C1["⚡  CAPA 1 — Kernel eBPF / XDP  ·  nanosegundos"]
+      direction TB
+      XDP_P["XDP Program\neBPF bytecode en NIC"]
+      BL{"IP en\nLista Negra?"}
+      TB_C{"Token Bucket\n> 100 pps?"}
+      UPD["Actualizar eBPF Maps\npps · bps · ratios"]
+      XDP_P --> BL
+      BL -- "Sí" --> DR1["⛔ XDP_DROP"]
+      BL -- "No" --> TB_C
+      TB_C -- "Excede límite" --> DR2["⛔ XDP_DROP"]
+      TB_C -- "OK" --> UPD --> PS["✅ XDP_PASS"]
+    end
+
+    subgraph C2["🧠  CAPA 2 — C++ + XGBoost  ·  cada 200 ms"]
+      direction TB
+      RD["Leer eBPF Maps\ncada 200 ms"]
+      FT["Extraer 8 Features\n(pps · bps · ratios…)"]
+      XG["Inferencia XGBoost\nmodelo.json  >90% precisión"]
+      DC{"P > 0.5?"}
+      RD --> FT --> XG --> DC
+      DC -- "Ataque 🚨" --> BLK["Bloquear IP\n+ Alerta JSON"]
+      DC -- "Normal ✓" --> NRM["Flujo permitido"]
+    end
+
+    subgraph C3["🤖  CAPA 3 — Python + LLM  ·  tiempo real"]
+      direction TB
+      AGT["Agente LangChain\nReAct Framework"]
+      SHP["SHAP Values\nExplicabilidad XAI"]
+      CHR["ChromaDB\nMemoria Vectorial"]
+      DSH["Dashboard\nWebSocket / Rich"]
+      AGT --> SHP
+      AGT --> CHR
+      AGT --> DSH
+    end
+
+    OPR["👤 Operador\nLenguaje Natural"]
+
+    TRAFFIC --> C1
+    UPD -. "UNIX Socket · stats 200ms" .-> RD
+    BLK -- "UNIX Socket\nAlerta JSON" --> AGT
+    DSH --> OPR
+    OPR -- "¿Por qué se bloqueó\nesa IP?" --> AGT
+
+    style TRAFFIC fill:#0a1e30,stroke:#64ffda,color:#e2f0eb
+    style DR1    fill:#2e0a0a,stroke:#ef5350,color:#ffcdd2
+    style DR2    fill:#2e0a0a,stroke:#ef5350,color:#ffcdd2
+    style PS     fill:#062014,stroke:#00e676,color:#b9f6ca
+    style BLK    fill:#2e1a04,stroke:#ffb74d,color:#ffe0b2
+    style NRM    fill:#062014,stroke:#00e676,color:#b9f6ca
+    style OPR    fill:#0a1730,stroke:#64ffda,color:#e2f0eb
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       02 — SECUENCIA
+  ════════════════════════════════════════════════ -->
+  <section class="diagram-section" id="seq">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>Diagrama de Secuencia — Detección y Mitigación de Ataque DDoS</h2>
+      <span class="sec-type">sequenceDiagram</span>
+    </div>
+    <p class="sec-desc">Interacción temporal entre los actores del sistema desde la llegada de paquetes hasta la notificación al operador con explicación SHAP.</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant RED  as 🌐 Red / Atacante
+    participant XDP  as ⚡ eBPF/XDP Kernel
+    participant CPP  as 🧠 Predictor C++
+    participant AGT  as 🤖 Agente IA
+    participant OPR  as 👤 Operador
+
+    RED  ->> XDP  : Paquetes entrantes (rx_packet hook)
+
+    alt IP en lista negra
+        XDP -->> RED  : XDP_DROP  ← nanosegundos
+    else Token Bucket > 100 pps
+        XDP -->> RED  : XDP_DROP  ← nanosegundos
+    else Tráfico legítimo
+        XDP  ->> XDP  : Actualizar eBPF Maps
+        XDP -->> RED  : XDP_PASS ✓
+    end
+
+    loop Ciclo predicción cada 200 ms
+        CPP  ->> XDP  : Leer estadísticas eBPF Maps
+        XDP -->> CPP  : pps · bps · syn_ratio · udp_ratio · icmp_ratio · mean_iat
+        CPP  ->> CPP  : Extraer 8 features + normalizar
+        CPP  ->> CPP  : Inferencia XGBoost → P
+
+        alt P > 0.5 — Ataque detectado 🚨
+            CPP  ->> XDP  : bpf_map_update blacklist_map
+            Note over XDP : IP bloqueada en kernel
+            CPP  ->> AGT  : UNIX Socket — Alerta JSON
+            AGT  ->> AGT  : Calcular SHAP values (XAI)
+            AGT  ->> AGT  : Consultar ChromaDB historial
+            AGT  ->> AGT  : check_ip_reputation → AbuseIPDB
+            AGT  ->> OPR  : Dashboard — notificación + top features
+            OPR  ->> AGT  : ¿Por qué bloqueaste esa IP?
+            AGT  ->> AGT  : ReAct → explain_last_block()
+            AGT -->> OPR  : Respuesta en lenguaje natural + SHAP breakdown
+        else P ≤ 0.5 — Normal
+            CPP  ->> CPP  : Continuar monitoreo
+        end
+    end
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       03 — CASOS DE USO
+  ════════════════════════════════════════════════ -->
+  <section class="diagram-section" id="uc">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>Casos de Uso del Sistema</h2>
+      <span class="sec-type">flowchart</span>
+    </div>
+    <p class="sec-desc">Actores que interactúan con HawkEye IDS y las funcionalidades disponibles para cada uno, incluyendo relaciones de inclusión y extensión.</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+flowchart LR
+    OP["👤 Operador\nde Red"]
+    AD["🛡️ Administrador\ndel Sistema"]
+    KN["⚙️ Kernel Linux\nXDP Automático"]
+    ML["🧠 Servicio\nML C++"]
+
+    subgraph SYS["HawkEye IDS"]
+      direction TB
+      U1(["Ver alertas\nen tiempo real"])
+      U2(["Consultar agente\nen lenguaje natural"])
+      U3(["Obtener explicación\nSHAP del bloqueo"])
+      U4(["Revisar historial\nde ataques"])
+      U5(["Bloquear IP\nmanualmente"])
+      U6(["Desbloquear IP"])
+      U7(["Gestionar lista\nnegra"])
+      U8(["Ver dashboard\nde métricas"])
+      U9(["Detectar ataque\nDDoS automático"])
+      U10(["Mitigar tráfico\nmalicioso"])
+      U11(["Leer estadísticas\neBPF Maps"])
+      U12(["Calcular SHAP\nvalues"])
+    end
+
+    OP --> U1
+    OP --> U2
+    OP --> U3
+    OP --> U4
+    OP --> U8
+    AD --> U5
+    AD --> U6
+    AD --> U7
+    AD --> U8
+    KN --> U9
+    KN --> U10
+    ML --> U11
+    ML --> U12
+    ML --> U9
+
+    U2 -. "«extend»" .-> U3
+    U2 -. "«extend»" .-> U4
+    U9 -. "«include»" .-> U10
+    U3 -. "«include»" .-> U12
+    U12 -. "«include»" .-> U11
+
+    style OP  fill:#062030,stroke:#64ffda,color:#e2f0eb
+    style AD  fill:#062030,stroke:#00e676,color:#e2f0eb
+    style KN  fill:#1a1500,stroke:#ffe57f,color:#fff9e6
+    style ML  fill:#1a0520,stroke:#ce93d8,color:#f3e5f5
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       04 — CAPA 1 eBPF/XDP
+  ════════════════════════════════════════════════ -->
+  <section class="diagram-section" id="l1">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>Flujo de Procesamiento — Capa 1: eBPF / XDP (Núcleo Linux)</h2>
+      <span class="sec-type">flowchart</span>
+    </div>
+    <p class="sec-desc">Lógica del programa XDP que opera directamente en el driver de la NIC antes de que el sistema operativo asigne buffer. Descarte en nanosegundos, sin overhead de espacio de usuario.</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+flowchart TD
+    IN(["📡 Paquete llega a NIC\nrx_packet hook — hardware"])
+
+    BL_CHK{"¿IP origen\nen blacklist_map?"}
+    DR_BL["⛔ XDP_DROP\nIP bloqueada por ML\nnanosegundos"]
+
+    TB_RD["Leer token_bucket_map\npor IP origen"]
+    TB_CHK{"pps actual\n> 100 pps?"}
+    DR_TB["⛔ XDP_DROP\nToken Bucket excedido\nnanosegundos"]
+
+    UPD["Actualizar stats_map\n• pps  • bps\n• mean_iat\n• syn/udp/icmp ratios\n• pkt_count"]
+    XP(["✅ XDP_PASS\nPaquete al stack TCP/IP"])
+
+    NTF["eBPF Maps accesibles\npor Predictor C++\n(sin copia de datos)"]
+
+    IN --> BL_CHK
+    BL_CHK -- "Sí → Blacklisted" --> DR_BL
+    BL_CHK -- "No" --> TB_RD --> TB_CHK
+    TB_CHK -- "Sí → Rate limit" --> DR_TB
+    TB_CHK -- "No" --> UPD
+    UPD --> XP
+    UPD --> NTF
+
+    subgraph MAPS["eBPF Maps  —  Memoria Compartida Kernel ↔ User Space"]
+      M1["blacklist_map\nBPF_MAP_TYPE_HASH\nIP → flag blocked"]
+      M2["stats_map\nBPF_MAP_TYPE_HASH\nIP → {pps,bps,ratios}"]
+      M3["tb_map\nBPF_MAP_TYPE_HASH\nIP → {tokens,last_ts}"]
+    end
+
+    BL_CHK -. "lookup" .-> M1
+    TB_RD  -. "lookup/update" .-> M3
+    UPD    -. "update" .-> M2
+
+    style IN    fill:#0a1e30,stroke:#64ffda,color:#e2f0eb
+    style DR_BL fill:#2e0a0a,stroke:#ef5350,color:#ffcdd2
+    style DR_TB fill:#2e0a0a,stroke:#ef5350,color:#ffcdd2
+    style XP    fill:#062014,stroke:#00e676,color:#b9f6ca
+    style UPD   fill:#0d1f30,stroke:#64ffda,color:#e2f0eb
+    style NTF   fill:#1a1500,stroke:#ffe57f,color:#fff9c4
+    style M1    fill:#0d0a1a,stroke:#ce93d8,color:#e1bee7
+    style M2    fill:#0d0a1a,stroke:#ce93d8,color:#e1bee7
+    style M3    fill:#0d0a1a,stroke:#ce93d8,color:#e1bee7
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       05 — PIPELINE ML
+  ════════════════════════════════════════════════ -->
+  <section class="diagram-section" id="ml">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>Pipeline de Machine Learning — Capa 2: XGBoost en C++</h2>
+      <span class="sec-type">flowchart</span>
+    </div>
+    <p class="sec-desc">Ciclo de predicción ejecutado cada 200 ms: extracción de las 8 features desde eBPF Maps, inferencia con XGBoost entrenado sobre CICDDoS2019, y acción de mitigación.</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+flowchart LR
+    EB["⚡ eBPF Maps\nKernel Space"]
+
+    subgraph FEX["8 Features Extraídas  ·  Dataset CICDDoS2019"]
+      direction TB
+      F1["pps\nPaquetes/segundo"]
+      F2["bps\nBits/segundo"]
+      F3["mean_iat\nInter-arrival time"]
+      F4["syn_ratio\nProporción SYN"]
+      F5["udp_ratio\nProporción UDP"]
+      F6["icmp_ratio\nProporción ICMP"]
+      F7["pkt_count\nConteo total"]
+      F8["tb_drop_rate\nToken Bucket drops"]
+    end
+
+    EB -- "lectura directa\ncada 200ms" --> FEX
+
+    NRM["Normalización\nStandardScaler\n(preprocesador.py)"]
+    FEX --> NRM
+
+    XGB["🧠 XGBoost\nmodelo.json\nentrenado con SMOTE\n+ undersampling"]
+    NRM --> XGB
+
+    PRB["Probabilidad P\n0.0 — 1.0"]
+    XGB --> PRB
+
+    DEC{"P > 0.5?"}
+    PRB --> DEC
+
+    ATK["🚨 label = 1\nAtaque DDoS"]
+    NOR["✅ label = 0\nTráfico Normal"]
+
+    DEC -- "Sí" --> ATK
+    DEC -- "No" --> NOR
+
+    A1["Bloquear IP\nbpf_map_update blacklist"]
+    A2["Alerta JSON\nvía UNIX Socket"]
+    A3["Generar SHAP values\nauditoría forense"]
+
+    ATK --> A1
+    ATK --> A2
+    ATK --> A3
+
+    style EB  fill:#1a1500,stroke:#ffe57f,color:#fff9c4
+    style XGB fill:#062030,stroke:#64ffda,color:#e2f0eb
+    style ATK fill:#2e0a0a,stroke:#ef5350,color:#ffcdd2
+    style NOR fill:#062014,stroke:#00e676,color:#b9f6ca
+    style A1  fill:#2e1a04,stroke:#ffb74d,color:#ffe0b2
+    style A2  fill:#2e1a04,stroke:#ffb74d,color:#ffe0b2
+    style A3  fill:#0d0a1a,stroke:#ce93d8,color:#e1bee7
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       06 — COMPONENTES
+  ════════════════════════════════════════════════ -->
+  <section class="diagram-section" id="comp">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2>Diagrama de Componentes del Sistema</h2>
+      <span class="sec-type">graph</span>
+    </div>
+    <p class="sec-desc">Módulos de software del sistema y sus dependencias, organizados por espacio de kernel, espacio de usuario C++ y espacio de usuario Python.</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+graph TD
+    subgraph KS["⚙️  Kernel Space  —  Linux ≥ 5.7  ·  Clang ≥ 14  ·  libbpf-dev"]
+      XDP_C["xdp_program.c\neBPF bytecode"]
+      BM1["blacklist_map\nBPF_MAP_TYPE_HASH"]
+      BM2["stats_map\nBPF_MAP_TYPE_HASH"]
+      BM3["tb_map\nToken Bucket"]
+      XDP_C <--> BM1
+      XDP_C <--> BM2
+      XDP_C <--> BM3
+    end
+
+    subgraph CPP["🔧  User Space — C++  ·  predictor · loader"]
+      LOAD["loader.cpp\nCarga eBPF al kernel"]
+      PRED["predictor.cpp\nHilo 200ms"]
+      XLIB["libxgboost\n+ modelo.json"]
+      SKS["UNIX Socket\nServidor"]
+      PREPY["preprocesador.py\n+ train.py\n(entrenamiento offline)"]
+      PRED --> XLIB
+      PRED --> SKS
+    end
+
+    subgraph PY["🐍  User Space — Python  ·  agent · dashboard"]
+      AGT["agent.py\nLangChain ReAct"]
+      SHPY["shap_module.py\nXAI / Forense"]
+      CHDB["ChromaDB\nVector Store"]
+      DASH["dashboard.py\nRich / WebSocket"]
+      ABUSE["AbuseIPDB API\nReputación IP"]
+      SKC["UNIX Socket\nCliente"]
+      AGT --> SHPY
+      AGT --> CHDB
+      AGT --> DASH
+      AGT --> ABUSE
+      SKC --> AGT
+    end
+
+    subgraph EXT["☁️  Externo / Mejora Futura"]
+      LLM["OpenAI API\n→ MML Local Q9"]
+      OPR["👤 Operador"]
+    end
+
+    LOAD -. "bpf_object_load()" .-> XDP_C
+    PRED -- "read eBPF Maps\nsin copia" --> BM2
+    PRED -- "block_ip\nbpf_map_update" --> BM1
+    SKS  -- "Alerta JSON" --> SKC
+    DASH --> OPR
+    OPR  -- "Lenguaje natural" --> AGT
+    AGT  <--> LLM
+    PREPY -. "genera modelo.json" .-> XLIB
+
+    style KS  fill:#0f0f00,stroke:#ffe57f
+    style CPP fill:#041528,stroke:#64ffda
+    style PY  fill:#041508,stroke:#00e676
+    style EXT fill:#12041a,stroke:#ce93d8
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       07 — ESTADOS
+  ════════════════════════════════════════════════ -->
+  <section class="diagram-section" id="st">
+    <div class="sec-head">
+      <span class="sec-num">07</span>
+      <h2>Diagrama de Estados del Sistema</h2>
+      <span class="sec-type">stateDiagram-v2</span>
+    </div>
+    <p class="sec-desc">Ciclo de vida operacional de HawkEye IDS: desde el arranque e inicialización hasta la mitigación activa de un ataque y el regreso al monitoreo.</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+stateDiagram-v2
+    [*] --> Iniciando : hawkeye start
+
+    state Iniciando {
+        [*] --> CargandoEBPF
+        CargandoEBPF    --> CargandoModelo  : eBPF/XDP activo en kernel
+        CargandoModelo  --> Abriendo_Socket : modelo.json cargado
+        Abriendo_Socket --> [*]             : UNIX socket escuchando
+    }
+
+    Iniciando --> Monitoreando : Sistema listo OK
+
+    state Monitoreando {
+        [*] --> Escaneando
+        Escaneando    --> AnalizandoML    : Timer 200ms
+        AnalizandoML  --> Escaneando      : P menor 0.5 — Normal
+        AnalizandoML  --> AtaqueDetectado : P mayor 0.5 — Ataque
+
+        state AtaqueDetectado {
+            [*]                --> BloqueandoIP
+            BloqueandoIP       --> AlertandoAgente  : IP en blacklist_map
+            AlertandoAgente    --> GenerandoSHAP    : Alerta via UNIX socket
+            GenerandoSHAP      --> NotificandoOp    : SHAP values listos
+            NotificandoOp      --> [*]
+        }
+
+        AtaqueDetectado --> Escaneando : Ciclo completo
+    }
+
+    Monitoreando --> Mantenimiento : Comando manual stop
+    Mantenimiento --> Monitoreando : Servicio reanudado
+    Monitoreando --> [*]           : hawkeye shutdown
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       08 — GANTT CRONOGRAMA
+  ════════════════════════════════════════════════ -->
+  <section class="diagram-section" id="gnt">
+    <div class="sec-head">
+      <span class="sec-num">08</span>
+      <h2>Cronograma del Proyecto — Noveno Cuatrimestre 2026</h2>
+      <span class="sec-type">gantt</span>
+    </div>
+    <p class="sec-desc">Plan de trabajo para las 4 mejoras del cuatrimestre: LLM local, detección por evento, dashboard WebSocket y ampliación del modelo ML. Fecha límite de entrega: 07/08/2026.</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+gantt
+    title  HawkEye IDS — Plan de Mejoras Q9  ·  Clave: HIDS
+    dateFormat  YYYY-MM-DD
+    axisFormat  %d/%m
+
+    section LLM Local  (Alan)
+    Investigación MML local          :done,   llm1, 2026-05-18, 2026-06-01
+    Implementacion y acoplamiento    :active, llm2, 2026-06-01, 2026-06-08
+
+    section Deteccion por Evento  (Fabian) — ALTA PRIORIDAD
+    Sistema C++ + eBPF por evento    :crit, active, det, 2026-05-18, 2026-06-23
+
+    section Dashboard WebSocket  (Ana)
+    Diseño arquitectura WS           :dash1, 2026-06-09, 2026-06-20
+    Desarrollo frontend y backend    :dash2, 2026-06-20, 2026-07-07
+
+    section Ampliar Modelo ML  (Todo el equipo)
+    Recoleccion dataset SYN/UDP/HTTP :ml1, 2026-06-24, 2026-07-10
+    Reentrenamiento y validacion     :ml2, 2026-07-10, 2026-07-24
+    Integracion y pruebas finales    :ml3, 2026-07-24, 2026-08-07
+
+    section Documentacion  (Todo el equipo)
+    Manual de usuario                :doc1, 2026-07-01, 2026-08-07
+    Manual tecnico                   :doc2, 2026-07-15, 2026-08-07
+
+    section Entrega Final
+    Revision final y demo            :crit, fin, 2026-08-05, 2026-08-07
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>HawkEye IDS</strong> — Clave: HIDS · Redes y Ciberseguridad IRIC08 · UTEQ · Noveno Cuatrimestre 2026<br>
+  Líder: Fabian Rafael Maldonado Luna &nbsp;·&nbsp; Integrantes: Alan Daniel Perez Lara · Ana Cristina Juan Piña<br>
+  Docente: Angélica Garduño Bustamante &nbsp;·&nbsp; ODS 8 y 16
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    securityLevel: 'loose',
+    fontFamily: 'JetBrains Mono, monospace',
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: 'basis',
+      padding: 16
+    },
+    sequence: {
+      useMaxWidth: true,
+      actorMargin: 60,
+      noteMargin: 12
+    },
+    gantt: {
+      useMaxWidth: true,
+      barHeight: 22,
+      barGap: 6,
+      topPadding: 50,
+      fontSize: 12
+    },
+    stateDiagram: {
+      useMaxWidth: true
+    },
+    themeVariables: {
+      darkMode: true,
+      background: '#050c18',
+      primaryColor: '#0d1a28',
+      primaryTextColor: '#e2f0eb',
+      primaryBorderColor: '#00e676',
+      lineColor: '#64ffda',
+      secondaryColor: '#122030',
+      tertiaryColor: '#1a2840',
+      edgeLabelBackground: '#0d1a28',
+      clusterBkg: '#0a1520',
+      clusterBorder: '#00c853',
+      titleColor: '#00e676',
+      actorBkg: '#0d1a28',
+      actorBorder: '#00e676',
+      actorTextColor: '#e2f0eb',
+      actorLineColor: '#64ffda',
+      signalColor: '#64ffda',
+      signalTextColor: '#e2f0eb',
+      labelBoxBkgColor: '#122030',
+      labelBoxBorderColor: '#00e676',
+      labelTextColor: '#e2f0eb',
+      loopTextColor: '#64ffda',
+      noteBorderColor: '#ffe57f',
+      noteBkgColor: '#1a1500',
+      noteTextColor: '#fff9c4',
+      activationBorderColor: '#64ffda',
+      activationBkgColor: '#122030',
+      sequenceNumberColor: '#00e676',
+      sectionBkgColor: '#0a1520',
+      altSectionBkgColor: '#0d1a28',
+      sectionBkgColor2: '#122030',
+      taskBorderColor: '#00e676',
+      taskBkgColor: '#064020',
+      activeTaskBorderColor: '#64ffda',
+      activeTaskBkgColor: '#0a3030',
+      doneTaskBkgColor: '#032010',
+      doneTaskBorderColor: '#00c853',
+      critBorderColor: '#ef5350',
+      critBkgColor: '#2e0808',
+      todayLineColor: '#00e676',
+      taskTextColor: '#b9f6ca',
+      taskTextOutsideColor: '#e2f0eb',
+      taskTextLightColor: '#64ffda',
+      gridColor: '#1a2840',
+      fillType0: '#0d1a28',
+      fillType1: '#122030'
+    }
+  });
+</script>
+</body>
+</html>
